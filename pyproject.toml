@@ -1,0 +1,64 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+[project]
+name = "nfiforge"
+dynamic = ["version"]
+description = "Real-time dashboard for freqtrade bots, with NostalgiaForInfinity extras"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "httpx>=0.27",
+    "websockets>=12",
+    "pydantic>=2.6",
+    "pyyaml>=6",
+    "psutil>=5.9",
+    "ccxt>=4.3",
+    "cryptography>=42",
+    "protobuf>=5.29.5,<6",  # ccxt needs it to read mexc's live trade stream (order flow)
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.5"]
+# btcgate isn't an extra: pypi refuses git urls here; the pin is in backend/nfiforge/btcgate/package.py
+
+[project.scripts]
+nfiforge = "nfiforge.__main__:main"
+
+[project.urls]
+Homepage = "https://baxr6.github.io/NFIForge/"
+Documentation = "https://baxr6.github.io/NFIForge/HELP/"
+Source = "https://github.com/baxr6/NFIForge"
+Changelog = "https://github.com/baxr6/NFIForge/blob/main/CHANGELOG.md"
+Issues = "https://github.com/baxr6/NFIForge/issues"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = { attr = "nfiforge.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["backend"]
+
+# built web ui ships inside the package (docker image, pip wheel)
+[tool.setuptools.package-data]
+nfiforge = ["web/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 120
+indent-width = 2
+target-version = "py311"
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["B008", "E702", "E111", "E114", "E117"]  # fastapi header defaults, short retry lines, 2-space indent
